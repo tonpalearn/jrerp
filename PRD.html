@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JR ERP — PRD v1.0</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3348;
+    --text: #e2e8f0;
+    --muted: #8892a4;
+    --accent: #6c8ef5;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --orange: #fb923c;
+    --p0: #ef4444;
+    --p1: #f59e0b;
+    --p2: #6b7280;
+    --radius: 10px;
+    --sidebar-w: 260px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: var(--sidebar-w);
+    height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 24px 0;
+    z-index: 100;
+  }
+  .sidebar-logo {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .sidebar-logo .brand {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+  }
+  .sidebar-logo .version {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .nav-group { margin-bottom: 6px; }
+  .nav-group-title {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    padding: 8px 20px 4px;
+  }
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 20px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .nav-link:hover, .nav-link.active {
+    color: var(--text);
+    background: var(--surface2);
+    border-left-color: var(--accent);
+  }
+  .nav-link .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+  .nav-link.p0 .dot { background: var(--p0); }
+  .nav-link.p1 .dot { background: var(--p1); }
+  .nav-link.p2 .dot { background: var(--p2); }
+
+  /* MAIN */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding: 40px 48px;
+    max-width: 900px;
+  }
+
+  /* HEADER */
+  .doc-header {
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .doc-header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+  .doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .meta-item { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+  .meta-item strong { color: var(--text); }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(251,191,36,0.15);
+    color: var(--yellow);
+    border: 1px solid rgba(251,191,36,0.3);
+  }
+  .status-badge::before { content: '●'; }
+
+  /* SECTIONS */
+  section { margin-bottom: 48px; scroll-margin-top: 24px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .section-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .section-header h2 {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .section-header .section-num {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  /* CALLOUT */
+  .callout {
+    display: flex;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .callout.danger { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color: #fca5a5; }
+  .callout.warn { background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.2); color: #fde68a; }
+  .callout.info { background: rgba(108,142,245,0.08); border: 1px solid rgba(108,142,245,0.2); color: #a5b4fc; }
+  .callout.success { background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.2); color: #6ee7b7; }
+  .callout-icon { font-size: 16px; flex-shrink: 0; line-height: 1.5; }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: var(--surface2); }
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 9px 14px;
+    border-bottom: 1px solid rgba(46,51,72,0.6);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(108,142,245,0.04); }
+  .tbl-outer { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+
+  code {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+  }
+  pre {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #c4b5fd;
+    overflow-x: auto;
+    margin-bottom: 16px;
+    line-height: 1.7;
+  }
+  pre .comment { color: var(--muted); }
+  pre .keyword { color: var(--green); }
+  pre .value { color: var(--yellow); }
+
+  /* PRIORITY BADGES */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .badge-p0 { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+  .badge-p1 { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+  .badge-p2 { background: rgba(107,114,128,0.15); color: #9ca3af; border: 1px solid rgba(107,114,128,0.3); }
+  .badge-blocking { background: rgba(239,68,68,0.1); color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+  .badge-ok { background: rgba(52,211,153,0.1); color: var(--green); border: 1px solid rgba(52,211,153,0.25); }
+
+  /* MODULE HEADER */
+  .module-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    border-bottom: none;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .module-body {
+    border: 1px solid var(--border);
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 20px 24px;
+    background: var(--surface);
+    margin-bottom: 24px;
+  }
+  .module-body h4 {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin: 20px 0 10px;
+  }
+  .module-body h4:first-child { margin-top: 0; }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 5px 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .checklist li::before {
+    content: '☐';
+    color: var(--border);
+    font-size: 15px;
+    line-height: 1.4;
+    flex-shrink: 0;
+  }
+
+  /* FLOW DIAGRAM */
+  .flow {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    font-family: 'Fira Code', monospace;
+    font-size: 12.5px;
+    line-height: 1.9;
+    color: #c4b5fd;
+    margin-bottom: 16px;
+  }
+  .flow .node { color: var(--green); font-weight: 600; }
+  .flow .arrow { color: var(--muted); }
+  .flow .label { color: var(--yellow); }
+  .flow .status { color: var(--accent); }
+
+  /* GOALS LIST */
+  .goals-list { list-style: none; counter-reset: goal; }
+  .goals-list li {
+    display: flex;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(46,51,72,0.5);
+    counter-increment: goal;
+  }
+  .goals-list li:last-child { border-bottom: none; }
+  .goal-num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .goal-content strong { color: var(--text); display: block; margin-bottom: 2px; }
+  .goal-content span { color: var(--muted); font-size: 13px; }
+
+  /* SPRINT TIMELINE */
+  .sprint-list { list-style: none; }
+  .sprint-item {
+    display: flex;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(46,51,72,0.5);
+  }
+  .sprint-item:last-child { border-bottom: none; }
+  .sprint-num {
+    width: 72px;
+    padding: 4px 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    text-align: center;
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-top: 2px;
+  }
+  .sprint-content strong { color: var(--text); font-size: 14px; }
+  .sprint-content .dep { color: var(--muted); font-size: 12px; margin-top: 3px; }
+
+  /* OQ TABLE */
+  .oq-num {
+    font-weight: 700;
+    color: var(--accent2);
+    font-size: 12px;
+  }
+
+  /* ROLE CARDS */
+  .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .role-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .role-name {
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .role-th { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .role-perms { list-style: none; }
+  .role-perms li { font-size: 12px; color: var(--text); padding: 2px 0; }
+  .role-perms li::before { content: '→ '; color: var(--muted); }
+
+  /* SECTION DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+  p { color: var(--muted); font-size: 13.5px; line-height: 1.7; margin-bottom: 12px; }
+  p strong { color: var(--text); }
+
+  h3 { font-size: 15px; font-weight: 700; color: var(--text); margin: 20px 0 10px; }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; padding: 24px 20px; }
+    .role-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">JR ERP</div>
+    <div class="version">PRD v1.0 · 2026-06-02</div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">Overview</div>
+    <a href="#problem" class="nav-link"><span class="dot"></span>Problem Statement</a>
+    <a href="#goals" class="nav-link"><span class="dot"></span>Goals</a>
+    <a href="#nongoals" class="nav-link"><span class="dot"></span>Non-Goals</a>
+    <a href="#users" class="nav-link"><span class="dot"></span>User Stories</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">Requirements P0</div>
+    <a href="#m01" class="nav-link p0"><span class="dot"></span>M01 Customer</a>
+    <a href="#m02" class="nav-link p0"><span class="dot"></span>M02 Quotation</a>
+    <a href="#m03" class="nav-link p0"><span class="dot"></span>M03 Billing</a>
+    <a href="#m04" class="nav-link p0"><span class="dot"></span>M04 Receipt</a>
+    <a href="#m05" class="nav-link p0"><span class="dot"></span>M05 Job Status</a>
+    <a href="#m06" class="nav-link p0"><span class="dot"></span>M06 Auth</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">Requirements P1</div>
+    <a href="#n01" class="nav-link p1"><span class="dot"></span>N01 ใบเบิกงวด</a>
+    <a href="#n02" class="nav-link p1"><span class="dot"></span>N02 Production Sheet</a>
+    <a href="#n03" class="nav-link p1"><span class="dot"></span>N03 Warranty</a>
+    <a href="#n04" class="nav-link p1"><span class="dot"></span>N04 Other Products</a>
+    <a href="#n05" class="nav-link p1"><span class="dot"></span>N05 Search</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">Architecture</div>
+    <a href="#flow" class="nav-link"><span class="dot"></span>Document Flow</a>
+    <a href="#datamodel" class="nav-link"><span class="dot"></span>Data Model</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">Planning</div>
+    <a href="#metrics" class="nav-link"><span class="dot"></span>Success Metrics</a>
+    <a href="#oq" class="nav-link"><span class="dot"></span>Open Questions</a>
+    <a href="#timeline" class="nav-link"><span class="dot"></span>Timeline</a>
+    <a href="#assets" class="nav-link"><span class="dot"></span>Existing Assets</a>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- HEADER -->
+  <div class="doc-header">
+    <h1>JR ERP — Product Requirements</h1>
+    <div class="doc-meta">
+      <div class="meta-item">📄 <strong>Version</strong> 1.0</div>
+      <div class="meta-item">📅 <strong>Date</strong> 2026-06-02</div>
+      <div class="meta-item">👤 <strong>PM</strong> Software PM</div>
+      <div class="meta-item"><span class="status-badge">Draft — รอ Confirm OQ1, OQ3, OQ5</span></div>
+    </div>
+  </div>
+
+  <!-- PROBLEM STATEMENT -->
+  <section id="problem">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(239,68,68,0.12)">🔥</div>
+      <div>
+        <div class="section-num">Section 01</div>
+        <h2>Problem Statement</h2>
+      </div>
+    </div>
+
+    <div class="card">
+      <p>JR Aluminium & Glass ใช้ <strong>FlowAccount + Excel + Telegram</strong> จัดการเอกสารธุรกิจและ workflow การผลิต ทำให้ข้อมูลกระจายหลายระบบ กรอกซ้ำ และไม่มี revision tracking ทีมงาน 15+ คนไม่เห็น status งานแบบ real-time ความเสี่ยงสูงเมื่อปริมาณงานเพิ่ม</p>
+    </div>
+
+    <div class="callout danger">
+      <div class="callout-icon">⚠️</div>
+      <div><strong>ผลกระทบถ้าไม่แก้:</strong> เอกสารผิดพลาด → ความขัดแย้งกับลูกค้า + ลำดับผลิตสับสน + รายได้หาย</div>
+    </div>
+  </section>
+
+  <!-- GOALS -->
+  <section id="goals">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(108,142,245,0.12)">🎯</div>
+      <div>
+        <div class="section-num">Section 02</div>
+        <h2>Goals</h2>
+      </div>
+    </div>
+    <div class="card">
+      <ul class="goals-list">
+        <li>
+          <div class="goal-num">1</div>
+          <div class="goal-content">
+            <strong>ลดการกรอกข้อมูลซ้ำ</strong>
+            <span>เปิดงานครั้งเดียว ออกเอกสาร 6 ชุดได้โดยอัตโนมัติ</span>
+          </div>
+        </li>
+        <li>
+          <div class="goal-num">2</div>
+          <div class="goal-content">
+            <strong>Revision Tracking</strong>
+            <span>แก้ใบเสนอราคาได้หลายรอบโดยไม่ทับข้อมูลเก่า</span>
+          </div>
+        </li>
+        <li>
+          <div class="goal-num">3</div>
+          <div class="goal-content">
+            <strong>Job Status Visibility</strong>
+            <span>ทุกคนในทีมเห็น status งาน real-time</span>
+          </div>
+        </li>
+        <li>
+          <div class="goal-num">4</div>
+          <div class="goal-content">
+            <strong>PDF Export</strong>
+            <span>ทุกเอกสารพิมพ์หรือส่งลูกค้าได้ทันที</span>
+          </div>
+        </li>
+        <li>
+          <div class="goal-num">5</div>
+          <div class="goal-content">
+            <strong>Auth & Security</strong>
+            <span>สูตรราคาและข้อมูลลูกค้าเข้าถึงได้เฉพาะทีมงาน JR เท่านั้น</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- NON-GOALS -->
+  <section id="nongoals">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(107,114,128,0.12)">🚫</div>
+      <div>
+        <div class="section-num">Section 03</div>
+        <h2>Non-Goals (Phase 1)</h2>
+      </div>
+    </div>
+    <div class="tbl-outer">
+      <table>
+        <thead><tr><th>ไม่รวมใน Phase 1</th><th>เหตุผล</th></tr></thead>
+        <tbody>
+          <tr><td>Multi-currency / ต่างประเทศ</td><td><span style="color:var(--muted)">JR ดำเนินงานในไทยทั้งหมด</span></td></tr>
+          <tr><td>GL / AP / Cost Center</td><td><span style="color:var(--muted)">บัญชีเต็มรูปแบบยังไม่อยู่ใน scope ปัจจุบัน</span></td></tr>
+          <tr><td>E-payment integration</td><td><span style="color:var(--muted)">ยืนยันจากเจ้าของโปรเจกต์ก่อน</span></td></tr>
+          <tr><td>Mobile app</td><td><span style="color:var(--muted)">ใช้ browser เปิดได้เพียงพอสำหรับทีม</span></td></tr>
+          <tr><td>Telegram bot integration</td><td><span style="color:var(--muted)">Phase 2 — ต้องการ API token + workflow mapping เพิ่มเติม</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- USER STORIES -->
+  <section id="users">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(167,139,250,0.12)">👥</div>
+      <div>
+        <div class="section-num">Section 04</div>
+        <h2>User Stories</h2>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">เฟิร์น — Admin / พนักงานทำเอกสาร</div>
+      <ul class="checklist">
+        <li>สร้างใบเสนอราคาโดยเลือกชื่อลูกค้า → ดึงข้อมูลที่อยู่อัตโนมัติ ไม่ต้องพิมพ์ซ้ำ</li>
+        <li>สร้าง Revision ใหม่โดยไม่ลบ Rev01 เดิม</li>
+        <li>กด 1 ปุ่ม convert QT approved → ใบวางบิล ไม่ต้องกรอก line items ใหม่</li>
+        <li>Export PDF ทุกเอกสาร ส่งลูกค้าทาง LINE/email ได้ทันที</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">แอม — Sales / ประสานงานลูกค้า</div>
+      <ul class="checklist">
+        <li>เห็นงานทั้งหมดและ status ใน 1 หน้าจอ ไม่ต้องถามทีม</li>
+        <li>บันทึกการรับมัดจำแต่ละงวด ระบบรู้ว่างานเริ่มผลิตได้แล้ว</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">พี่นก — Production Coordinator</div>
+      <ul class="checklist">
+        <li>เห็นคิวงานทั้งหมดพร้อม production status จัดลำดับผลิตได้</li>
+        <li>อัปเดต job status (รอผลิต → กำลังผลิต → QC → ติดตั้ง → เสร็จ)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">พี่เป / พีเนียน — ช่างวัดจริง</div>
+      <ul class="checklist">
+        <li>เห็นงานที่ assigned พร้อมที่อยู่ลูกค้าและขนาด ไม่ต้องรอรับข้อมูลจาก LINE</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">พี่นัท — Owner</div>
+      <ul class="checklist">
+        <li>เห็น profit margin ต่อใบงาน (landed cost vs selling price) โดยไม่เปิดเผยต่อลูกค้า</li>
+      </ul>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- M01 -->
+  <section id="m01">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(239,68,68,0.12)">👤</div>
+      <div>
+        <div class="section-num">Must-Have P0</div>
+        <h2>M01 — Customer Management</h2>
+      </div>
+      <span class="badge badge-p0" style="margin-left:auto">P0</span>
+    </div>
+
+    <div class="tbl-outer" style="margin-bottom:16px">
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td><code>customer_id</code></td><td>UUID</td><td>PK, auto-generate</td></tr>
+          <tr><td><code>name</code></td><td>String</td><td>Required</td></tr>
+          <tr><td><code>tax_id</code></td><td>String</td><td>Optional (13 หลัก)</td></tr>
+          <tr><td><code>address</code></td><td>Text</td><td>Required สำหรับเอกสาร</td></tr>
+          <tr><td><code>phone</code></td><td>String</td><td></td></tr>
+          <tr><td><code>email</code></td><td>String</td><td></td></tr>
+          <tr><td><code>customer_type</code></td><td>Enum</td><td><code>retail</code> / <code>project</code></td></tr>
+          <tr><td><code>contact_person</code></td><td>String</td><td>Optional</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Acceptance Criteria</div>
+      <ul class="checklist">
+        <li>ค้นหาลูกค้าด้วยชื่อหรือเบอร์โทร</li>
+        <li>สร้างลูกค้าใหม่ได้ด้วย 3 fields (ชื่อ + เบอร์ + ประเภท)</li>
+        <li>แก้ไขข้อมูลลูกค้าได้ โดยไม่กระทบเอกสารที่ออกไปแล้ว (snapshot ณ วันออกเอกสาร)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- M02 -->
+  <section id="m02">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(239,68,68,0.12)">📄</div>
+      <div>
+        <div class="section-num">Must-Have P0</div>
+        <h2>M02 — Quotation (ใบเสนอราคา)</h2>
+      </div>
+      <span class="badge badge-p0" style="margin-left:auto">P0</span>
+    </div>
+
+    <div class="module-header">
+      <span>📋</span> Document Numbering & Revision
+    </div>
+    <div class="module-body">
+      <pre>Format:   QT + YYYY + MM + 4-digit-seq (reset ทุกเดือน)
+ตัวอย่าง: QT202606 0001
+
+Revision: QT202606 0001 → Rev01 → Rev02
+<span class="comment">          ↑ ไม่ overwrite — เก็บทุก revision แยก row</span></pre>
+    </div>
+
+    <div class="module-header">
+      <span>🏷️</span> Header Fields
+    </div>
+    <div class="module-body">
+      <div class="tbl-outer">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead>
+          <tbody>
+            <tr><td><code>quotation_id</code></td><td>UUID</td><td>PK</td></tr>
+            <tr><td><code>doc_no</code></td><td>String</td><td>QT format, unique</td></tr>
+            <tr><td><code>revision</code></td><td>Int</td><td>0 = ต้นฉบับ, 1 = Rev01</td></tr>
+            <tr><td><code>customer_id</code></td><td>FK</td><td>Required</td></tr>
+            <tr><td><code>job_name</code></td><td>String</td><td>ชื่องาน</td></tr>
+            <tr><td><code>issue_date</code></td><td>Date</td><td></td></tr>
+            <tr><td><code>valid_until</code></td><td>Date</td><td>issue_date + 15 วัน (default)</td></tr>
+            <tr><td><code>customer_type</code></td><td>Enum</td><td>ดึงจาก customer แต่แก้ได้</td></tr>
+            <tr><td><code>vat_option</code></td><td>Enum</td><td>include_vat / exclude_vat / withholding_tax</td></tr>
+            <tr><td><code>discount_pct</code></td><td>Decimal</td><td>manual override</td></tr>
+            <tr><td><code>install_by_customer</code></td><td>Boolean</td><td>false = JR ติดตั้ง</td></tr>
+            <tr><td><code>scaffold_surcharge</code></td><td>Decimal</td><td>ค่านั่งร้าน (manual)</td></tr>
+            <tr><td><code>status</code></td><td>Enum</td><td>draft / sent / approved / cancelled</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="module-header">
+      <span>📦</span> Line Items (quotation_lines)
+    </div>
+    <div class="module-body">
+      <div class="tbl-outer" style="margin-bottom:20px">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead>
+          <tbody>
+            <tr><td><code>position_name</code></td><td>String</td><td>เช่น "ประตูห้องนั่งเล่น"</td></tr>
+            <tr><td><code>product_model</code></td><td>Enum</td><td>Z100 / Z120 / Z145D / Z120W / other</td></tr>
+            <tr><td><code>width_m</code></td><td>Decimal</td><td>หน่วย: เมตร</td></tr>
+            <tr><td><code>height_m</code></td><td>Decimal</td><td>หน่วย: เมตร</td></tr>
+            <tr><td><code>fabric_type</code></td><td>String</td><td>0% / 1-2% / 3% / 5% / 10% / 30% / PET</td></tr>
+            <tr><td><code>control_system</code></td><td>Enum</td><td>manual / aok220 / dooya / aok50n</td></tr>
+            <tr><td><code>area_sqm</code></td><td>Decimal</td><td>computed: max(w×h, min_area[model])</td></tr>
+            <tr><td><code>unit_price</code></td><td>Decimal</td><td>computed หรือ manual override</td></tr>
+            <tr><td><code>landed_cost</code></td><td>Decimal</td><td>hidden — owner role only</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Fabric Rate (บาท/ตร.ม.)</h4>
+      <div class="tbl-outer" style="margin-bottom:20px">
+        <table>
+          <thead><tr><th>Model</th><th>0%</th><th>1-2%</th><th>3%</th><th>5%</th><th>10%</th><th>30%</th><th>PET</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Z100</strong></td><td>1,220</td><td>1,160</td><td>1,220</td><td>1,090</td><td>1,090</td><td>1,090</td><td>1,290</td></tr>
+            <tr><td><strong>Z120</strong></td><td>1,330</td><td>1,270</td><td>1,330</td><td>1,200</td><td>1,200</td><td>1,200</td><td>1,400</td></tr>
+            <tr><td><strong>Z145D</strong></td><td>2,390</td><td>2,390</td><td>2,390</td><td>2,390</td><td>2,390</td><td>2,390</td><td>2,390</td></tr>
+            <tr><td><strong>Z120W</strong></td><td>2,340</td><td>2,280</td><td>2,340</td><td>2,210</td><td>2,210</td><td>2,210</td><td style="color:var(--muted)">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Control System Cost (บาท/ชุด)</h4>
+      <div class="tbl-outer" style="margin-bottom:20px">
+        <table>
+          <thead><tr><th>Code</th><th>ชื่อ</th><th>ราคา (บาท)</th></tr></thead>
+          <tbody>
+            <tr><td><code>manual</code></td><td>มือดึง</td><td>810</td></tr>
+            <tr><td><code>aok220</code></td><td>มอเตอร์ AOK 220V</td><td>2,340</td></tr>
+            <tr><td><code>dooya</code></td><td>มอเตอร์ DOOYA</td><td>2,210</td></tr>
+            <tr><td><code>aok50n</code></td><td>มอเตอร์ AOK 50N</td><td>2,730</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Price Calculation Formula</h4>
+      <pre><span class="comment">-- 1. พื้นที่</span>
+area_sqm = max(width × height, min_area[model])
+min_area: Z100=3, Z120=3, Z145D=3, Z120W=6
+
+<span class="comment">-- 2. ต้นทุน</span>
+ctrl_mult  = 2 <span class="keyword">if</span> model=Z145D <span class="keyword">else</span> 1
+landed     = (area × fabric_rate) + (ctrl_cost × ctrl_mult)
+
+<span class="comment">-- 3. ราคาขาย</span>
+markup     = 2.0 <span class="keyword">if</span> retail, 1.75 <span class="keyword">if</span> project
+goods_price = landed × markup
+
+<span class="comment">-- 4. ส่วนลดตามปริมาณ (retail)</span>
+total_area &lt; 15 sqm  → <span class="value">0%</span>
+total_area ≥ 15 sqm  → <span class="value">3%</span>
+total_area &gt; 30 sqm  → <span class="value">5%</span>
+
+<span class="comment">-- 4. ส่วนลดตามปริมาณ (project)</span>
+total_area &lt; 200     → <span class="value">0%</span>
+total_area ≥ 200     → <span class="value">8%</span>
+total_area &gt; 500     → <span class="value">12%</span>
+total_area &gt; 1,000   → <span class="value">15%</span>
+
+<span class="comment">-- 5. ค่าติดตั้ง</span>
+inst_fee = 5,000 + (600 × total_area)  <span class="comment">-- JR ติดตั้ง</span>
+inst_fee = 0                           <span class="comment">-- ลูกค้าติดตั้งเอง</span>
+
+<span class="comment">-- 6. ยอดรวม</span>
+subtotal    = total_goods - discount + inst_fee + scaffold
+subtotal_r  = round(subtotal / 100) × 100   <span class="comment">-- round to 100 บาท</span>
+vat         = subtotal_r × 0.07
+grand_total = subtotal_r + vat</pre>
+
+      <h4>Validation Rules</h4>
+      <div class="callout danger">
+        <div class="callout-icon">❌</div>
+        <div>Z120W + fabric PET → Error: <strong>"รุ่น Z120W ไม่รองรับผ้า PET — กรุณาเลือกผ้าประเภทอื่น"</strong></div>
+      </div>
+      <div class="callout warn">
+        <div class="callout-icon">⚠️</div>
+        <div>width > max_width[model] → Warning พร้อม suggest model ที่เหมาะกว่า</div>
+      </div>
+      <div class="callout info">
+        <div class="callout-icon">💡</div>
+        <div>Auto-suggest: width&gt;5m → Z120W | height&gt;3m → Z120 | else → Z100</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Acceptance Criteria</div>
+      <ul class="checklist">
+        <li>สร้าง QT จาก customer ที่มีอยู่ → ชื่อ/ที่อยู่ auto-fill</li>
+        <li>เพิ่ม line item ได้ไม่จำกัด</li>
+        <li>คำนวณราคาอัตโนมัติทุกครั้งที่เปลี่ยน model / size / fabric / control</li>
+        <li>กด "สร้าง Revision" → clone ทั้งหมด เพิ่ม revision+1 ไม่ลบของเก่า</li>
+        <li>Export PDF พร้อม standard terms (ราคายืน 15 วัน, ผลิต 15-30 วัน)</li>
+        <li>เปลี่ยน status เป็น approved → ปุ่ม "สร้างใบวางบิล" ปรากฏ</li>
+        <li>Owner role เห็น landed cost + margin (%) ใต้ยอดรวม</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- M03 -->
+  <section id="m03">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(239,68,68,0.12)">💰</div>
+      <div>
+        <div class="section-num">Must-Have P0</div>
+        <h2>M03 — Billing / Invoice (ใบวางบิล)</h2>
+      </div>
+      <span class="badge badge-p0" style="margin-left:auto">P0</span>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div><strong>OQ1 (Blocking):</strong> งวดที่ 1 = "มัดจำ" และ trigger สร้าง Job เสมอหรือไม่? ต้องยืนยันกับเจ้าของโปรเจกต์ก่อน Sprint 3</div>
+    </div>
+
+    <div class="module-header">
+      <span>📅</span> Installment Schedule Engine
+    </div>
+    <div class="module-body">
+      <div class="tbl-outer">
+        <table>
+          <thead><tr><th>มูลค่างาน</th><th>จำนวนงวด</th><th>สัดส่วน</th></tr></thead>
+          <tbody>
+            <tr><td>≤ 100,000 บาท</td><td>2 งวด</td><td>70% – 30%</td></tr>
+            <tr><td>100,001 – 300,000 บาท</td><td>3 งวด</td><td>40% – 50% – 10%</td></tr>
+            <tr><td>300,001 – 700,000 บาท</td><td>4 งวด</td><td>35% – 30% – เหลือ – 40,000 บาท (fixed)</td></tr>
+            <tr><td>&gt; 700,000 บาท</td><td>5 งวด</td><td>25% – 25% – 25% – เหลือ – 40,000 บาท (fixed)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>billing_installments</h4>
+      <div class="tbl-outer">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead>
+          <tbody>
+            <tr><td><code>installment_no</code></td><td>Int</td><td>1, 2, 3...</td></tr>
+            <tr><td><code>percent</code></td><td>Decimal</td><td>auto-calc, manual override ได้ (ผลรวม = 100%)</td></tr>
+            <tr><td><code>amount</code></td><td>Decimal</td><td>computed</td></tr>
+            <tr><td><code>due_date</code></td><td>Date</td><td>optional</td></tr>
+            <tr><td><code>paid_at</code></td><td>Timestamp</td><td>null = ยังไม่ชำระ</td></tr>
+            <tr><td><code>payment_method</code></td><td>Enum</td><td>transfer / cash / cheque</td></tr>
+            <tr><td><code>status</code></td><td>Enum</td><td>pending / paid</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Acceptance Criteria</div>
+      <ul class="checklist">
+        <li>เลือก QT approved → ดึง line items + grand_total อัตโนมัติ</li>
+        <li>ระบบคำนวณ installment schedule อัตโนมัติตาม business rule</li>
+        <li>แก้ % ของแต่ละงวดได้ (manual override) แต่ผลรวมต้อง = 100%</li>
+        <li>บันทึกวันชำระ + วิธีชำระแต่ละงวด</li>
+        <li>Export PDF ได้</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- M04 -->
+  <section id="m04">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(239,68,68,0.12)">🧾</div>
+      <div>
+        <div class="section-num">Must-Have P0</div>
+        <h2>M04 — Receipt (ใบเสร็จรับเงิน)</h2>
+      </div>
+      <span class="badge badge-p0" style="margin-left:auto">P0</span>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <p>Document Numbering: <code>INV + YYYY + MM + 4-digit-seq</code></p>
+      <p style="margin-bottom:0">ออก 1 ใบต่อ 1 installment ที่ mark paid เท่านั้น ดึงยอด + ข้อมูลลูกค้าอัตโนมัติ</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Acceptance Criteria</div>
+      <ul class="checklist">
+        <li>สร้างได้เฉพาะจาก installment ที่ status = paid</li>
+        <li>ดึงยอด + ข้อมูลลูกค้าอัตโนมัติ</li>
+        <li>ระบุวิธีรับชำระ (โอน / เงินสด / เช็ค)</li>
+        <li>Export PDF ได้</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- M05 -->
+  <section id="m05">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(239,68,68,0.12)">🏭</div>
+      <div>
+        <div class="section-num">Must-Have P0</div>
+        <h2>M05 — Job Status Tracking</h2>
+      </div>
+      <span class="badge badge-p0" style="margin-left:auto">P0</span>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">Status Flow</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:4px">
+        <span style="background:rgba(107,114,128,0.2);border:1px solid rgba(107,114,128,0.4);padding:5px 12px;border-radius:20px;font-size:13px;font-weight:600">รอผลิต</span>
+        <span style="color:var(--muted)">→</span>
+        <span style="background:rgba(108,142,245,0.15);border:1px solid rgba(108,142,245,0.3);padding:5px 12px;border-radius:20px;font-size:13px;font-weight:600;color:var(--accent)">กำลังผลิต</span>
+        <span style="color:var(--muted)">→</span>
+        <span style="background:rgba(251,191,36,0.15);border:1px solid rgba(251,191,36,0.3);padding:5px 12px;border-radius:20px;font-size:13px;font-weight:600;color:var(--yellow)">QC</span>
+        <span style="color:var(--muted)">→</span>
+        <span style="background:rgba(167,139,250,0.15);border:1px solid rgba(167,139,250,0.3);padding:5px 12px;border-radius:20px;font-size:13px;font-weight:600;color:var(--accent2)">ติดตั้ง</span>
+        <span style="color:var(--muted)">→</span>
+        <span style="background:rgba(52,211,153,0.15);border:1px solid rgba(52,211,153,0.3);padding:5px 12px;border-radius:20px;font-size:13px;font-weight:600;color:var(--green)">เสร็จ</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Acceptance Criteria</div>
+      <ul class="checklist">
+        <li>Dashboard แสดงงานทั้งหมด filter ได้ตาม status</li>
+        <li>เปลี่ยน status ได้ พร้อม timestamp auto-record</li>
+        <li>เมื่อ status = done → ปุ่ม "ออกใบรับประกัน" ปรากฏ (P1)</li>
+        <li>แสดงข้อมูล: เลขงาน, ชื่อลูกค้า, รุ่นสินค้า, วันติดตั้ง, status</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- M06 -->
+  <section id="m06">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(239,68,68,0.12)">🔐</div>
+      <div>
+        <div class="section-num">Must-Have P0</div>
+        <h2>M06 — Authentication & Authorization</h2>
+      </div>
+      <span class="badge badge-p0" style="margin-left:auto">P0</span>
+    </div>
+
+    <div class="role-grid" style="margin-bottom:16px">
+      <div class="role-card">
+        <div class="role-name">admin</div>
+        <div class="role-th">พนักงานทำเอกสาร</div>
+        <ul class="role-perms">
+          <li>Full access — สร้าง/แก้/ลบทุกเอกสาร</li>
+          <li>จัดการ users</li>
+        </ul>
+      </div>
+      <div class="role-card">
+        <div class="role-name">sales</div>
+        <div class="role-th">เซลล์ / ประสานงาน</div>
+        <ul class="role-perms">
+          <li>สร้าง/แก้ QT, BL</li>
+          <li>ดู job status</li>
+        </ul>
+      </div>
+      <div class="role-card">
+        <div class="role-name">production</div>
+        <div class="role-th">ช่างผลิต / ช่างวัด</div>
+        <ul class="role-perms">
+          <li>ดู/อัปเดต job status</li>
+          <li>ไม่เห็นราคาสินค้า</li>
+        </ul>
+      </div>
+      <div class="role-card">
+        <div class="role-name" style="color:var(--yellow)">owner</div>
+        <div class="role-th">เจ้าของ / หัวหน้า</div>
+        <ul class="role-perms">
+          <li>Full access ทุกอย่าง</li>
+          <li>เห็น landed cost + margin %</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Acceptance Criteria</div>
+      <ul class="checklist">
+        <li>Login ด้วย email + password (Supabase Auth)</li>
+        <li>แต่ละ role เห็นเฉพาะเมนูที่ตัวเองมีสิทธิ์</li>
+        <li>production role ไม่เห็นราคาสินค้าใน QT</li>
+        <li>owner role เห็น landed cost + margin (%) ในหน้า QT</li>
+        <li>Session expire หลัง idle 8 ชั่วโมง</li>
+      </ul>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- P1 SECTION -->
+  <section>
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(245,158,11,0.12)">✨</div>
+      <div>
+        <div class="section-num">Section 06</div>
+        <h2>Nice-to-Have — P1</h2>
+      </div>
+    </div>
+  </section>
+
+  <section id="n01">
+    <div class="module-header">
+      <span class="badge badge-p1">P1</span> N01 — ใบเบิกงวด (Installment Summary Sheet)
+    </div>
+    <div class="module-body">
+      <p>สรุปงวดชำระทั้งหมดของ 1 งาน: งวดที่, จำนวนเงิน, สถานะ, วันชำระ</p>
+      <ul class="checklist"><li>Export PDF</li></ul>
+    </div>
+  </section>
+
+  <section id="n02">
+    <div class="module-header">
+      <span class="badge badge-p1">P1</span> N02 — ใบตัดประกอบผลิต (Production Sheet)
+    </div>
+    <div class="module-body">
+      <p>สร้างจาก QT หลังวัดจริงและ confirm — แสดง: position, model, ขนาดวัดจริง, fabric, control system</p>
+      <ul class="checklist">
+        <li>Export PDF หรือ Excel แยกรายช่าง</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="n03">
+    <div class="module-header">
+      <span class="badge badge-p1">P1</span> N03 — ใบรับประกันผลงาน (Warranty Certificate)
+    </div>
+    <div class="module-body">
+      <p>ออกหลัง job status = done — ข้อมูล: ลูกค้า, รายการสินค้า, วันติดตั้ง, ระยะรับประกัน</p>
+      <div class="callout warn">
+        <div class="callout-icon">⚠️</div>
+        <div><strong>OQ2:</strong> ระยะรับประกันกี่ปีต่อรุ่น? ต้องยืนยันก่อน implement</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="n04">
+    <div class="module-header">
+      <span class="badge badge-p1">P1</span> N04 — Quotation สินค้าอื่น (Non Zip-Screen)
+    </div>
+    <div class="module-body">
+      <p>รองรับสินค้า 40+ รายการ (ประตู, หน้าต่าง, หลังคา, ระแนง ฯลฯ)</p>
+      <p><strong>Phase 1:</strong> input unit_price manual — ไม่มี formula auto-calculate</p>
+      <p><strong>Phase 2:</strong> formula calculator สำหรับแต่ละผลิตภัณฑ์</p>
+    </div>
+  </section>
+
+  <section id="n05">
+    <div class="module-header">
+      <span class="badge badge-p1">P1</span> N05 — Document Search & History
+    </div>
+    <div class="module-body">
+      <p>ค้นหา QT / BL / INV ด้วยชื่อลูกค้า, เลขที่เอกสาร, ช่วงวันที่</p>
+      <ul class="checklist">
+        <li>ดู revision history ของ QT ได้จาก 1 หน้าจอ</li>
+      </ul>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- FLOW -->
+  <section id="flow">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(52,211,153,0.12)">🔀</div>
+      <div>
+        <div class="section-num">Section 07</div>
+        <h2>Document Flow</h2>
+      </div>
+    </div>
+
+    <div class="flow">
+<span class="node">[Customer]</span>
+     │
+     ▼
+<span class="node">[Quotation: QT-YYYYMM####]</span>
+     │  <span class="label">← Revision: Rev01, Rev02 (ไม่ overwrite)</span>
+     │  <span class="status">status: draft → sent → approved</span>
+     │
+     ▼ <span class="label">(approved)</span>
+<span class="node">[Billing: BL-YYYYMM####]</span>
+     │  <span class="label">← Installment schedule engine (2–5 งวด ตามมูลค่า)</span>
+     │  <span class="status">status: draft → sent → partially_paid → paid</span>
+     │
+     ├──→ งวดที่ 1 paid ──→ <span class="node">[Job created: status=รอผลิต]</span>
+     │                            │
+     │                     <span class="node">[ใบตัดประกอบผลิต]</span> <span class="label">(N02)</span>
+     │                            │
+     │                     <span class="status">status: กำลังผลิต → QC → ติดตั้ง</span>
+     │
+     ├──→ per installment paid ──→ <span class="node">[Receipt: INV-YYYYMM####]</span>
+     │
+     └──→ status=เสร็จ ──→ <span class="node">[ใบรับประกันผลงาน]</span> <span class="label">(N03)</span>
+                            <span class="node">[ใบเบิกงวด summary]</span> <span class="label">(N01)</span>
+    </div>
+  </section>
+
+  <!-- DATA MODEL -->
+  <section id="datamodel">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(108,142,245,0.12)">🗃️</div>
+      <div>
+        <div class="section-num">Section 08</div>
+        <h2>Data Model</h2>
+      </div>
+    </div>
+
+    <pre><span class="comment">-- customers</span>
+customer_id       UUID PK
+name              TEXT NOT NULL
+tax_id            TEXT
+address           TEXT
+phone, email      TEXT
+customer_type     TEXT  <span class="comment">-- retail | project</span>
+
+<span class="comment">-- quotations</span>
+quotation_id      UUID PK
+doc_no            TEXT UNIQUE       <span class="comment">-- QT202606 0001</span>
+revision          INT DEFAULT 0
+customer_id       UUID FK
+job_name          TEXT
+issue_date        DATE
+valid_until       DATE              <span class="comment">-- issue_date + 15</span>
+customer_type     TEXT
+vat_option        TEXT              <span class="comment">-- include_vat | exclude_vat | withholding_tax</span>
+discount_pct      DECIMAL
+install_by_customer BOOLEAN
+scaffold_surcharge  DECIMAL
+status            TEXT              <span class="comment">-- draft | sent | approved | cancelled</span>
+grand_total       DECIMAL
+
+<span class="comment">-- quotation_lines</span>
+line_id           UUID PK
+quotation_id      UUID FK
+line_no           INT
+position_name     TEXT
+product_model     TEXT
+width_m, height_m DECIMAL
+fabric_type       TEXT
+control_system    TEXT
+area_sqm          DECIMAL           <span class="comment">-- computed</span>
+unit_price        DECIMAL
+line_total        DECIMAL
+landed_cost       DECIMAL           <span class="comment">-- hidden, owner only</span>
+
+<span class="comment">-- billings</span>
+billing_id        UUID PK
+doc_no            TEXT UNIQUE       <span class="comment">-- BL202606 0001</span>
+quotation_id      UUID FK
+customer_id       UUID FK
+vat_option        TEXT
+status            TEXT              <span class="comment">-- draft | sent | partially_paid | paid</span>
+grand_total       DECIMAL
+
+<span class="comment">-- billing_installments</span>
+installment_id    UUID PK
+billing_id        UUID FK
+installment_no    INT
+percent           DECIMAL
+amount            DECIMAL
+due_date          DATE
+paid_at           TIMESTAMPTZ
+payment_method    TEXT              <span class="comment">-- transfer | cash | cheque</span>
+status            TEXT              <span class="comment">-- pending | paid</span>
+
+<span class="comment">-- receipts</span>
+receipt_id        UUID PK
+doc_no            TEXT UNIQUE       <span class="comment">-- INV202606 0001</span>
+installment_id    UUID FK
+customer_id       UUID FK
+amount            DECIMAL
+payment_method    TEXT
+issued_at         TIMESTAMPTZ
+
+<span class="comment">-- jobs</span>
+job_id            UUID PK
+quotation_id      UUID FK
+status            TEXT              <span class="comment">-- waiting | producing | qc | installing | done</span>
+assigned_installer UUID FK users
+scheduled_measure_date DATE
+scheduled_install_date DATE
+notes             TEXT
+status_updated_at TIMESTAMPTZ</pre>
+  </section>
+
+  <hr class="divider">
+
+  <!-- METRICS -->
+  <section id="metrics">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(52,211,153,0.12)">📊</div>
+      <div>
+        <div class="section-num">Section 09</div>
+        <h2>Success Metrics</h2>
+      </div>
+    </div>
+
+    <div class="tbl-outer">
+      <table>
+        <thead><tr><th>Metric</th><th>Target</th><th>วัดโดย</th></tr></thead>
+        <tbody>
+          <tr><td>เวลาสร้าง QT</td><td><span style="color:var(--green)">≤ 10 นาที</span> (จากเดิม ~30 นาที)</td><td>User observation</td></tr>
+          <tr><td>เอกสารตัวเลขผิดพลาด</td><td><span style="color:var(--green)">0 ครั้ง/เดือน</span></td><td>Support log</td></tr>
+          <tr><td>Revision conflict</td><td><span style="color:var(--green)">0 ครั้ง/เดือน</span></td><td>Audit log</td></tr>
+          <tr><td>ทีมใช้ระบบ daily</td><td><span style="color:var(--green)">≥ 80% DAU</span></td><td>Login log</td></tr>
+          <tr><td>PDF ออกได้ทุกชุด</td><td><span style="color:var(--green)">100%</span> document types</td><td>QA checklist</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- OPEN QUESTIONS -->
+  <section id="oq">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(251,191,36,0.12)">❓</div>
+      <div>
+        <div class="section-num">Section 10</div>
+        <h2>Open Questions</h2>
+      </div>
+    </div>
+
+    <div class="callout danger">
+      <div class="callout-icon">🚨</div>
+      <div>OQ1, OQ3, OQ5 เป็น Blocking — ต้องตอบก่อน Sprint 3 และ Sprint 6</div>
+    </div>
+
+    <div class="tbl-outer">
+      <table>
+        <thead><tr><th>#</th><th>คำถาม</th><th>Owner</th><th>Blocking</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="oq-num">OQ1</span></td>
+            <td>งวดที่ 1 = "มัดจำ" และ trigger สร้าง Job เสมอหรือไม่?</td>
+            <td>เจ้าของโปรเจกต์</td>
+            <td><span class="badge badge-blocking">✅ Sprint 3</span></td>
+          </tr>
+          <tr>
+            <td><span class="oq-num">OQ2</span></td>
+            <td>ระยะรับประกันสินค้าแต่ละรุ่นกี่ปี?</td>
+            <td>เจ้าของโปรเจกต์</td>
+            <td><span class="badge badge-p1">N03</span></td>
+          </tr>
+          <tr>
+            <td><span class="oq-num">OQ3</span></td>
+            <td>Server: Windows หรือ Linux? มี Node.js? ใช้ domain หรือ internal IP?</td>
+            <td>IT / Dev</td>
+            <td><span class="badge badge-blocking">✅ Sprint 6</span></td>
+          </tr>
+          <tr>
+            <td><span class="oq-num">OQ4</span></td>
+            <td>สินค้า 40+ รายการ (ประตู/หน้าต่าง) มี formula คิดราคา หรือ manual input?</td>
+            <td>เจ้าของโปรเจกต์</td>
+            <td><span class="badge badge-p1">N04 scope</span></td>
+          </tr>
+          <tr>
+            <td><span class="oq-num">OQ5</span></td>
+            <td>Withholding tax rate เท่าไหร่? (1%? 3%? ขึ้นกับประเภท service?)</td>
+            <td>เจ้าของโปรเจกต์ / บัญชี</td>
+            <td><span class="badge badge-blocking">✅ M03</span></td>
+          </tr>
+          <tr>
+            <td><span class="oq-num">OQ6</span></td>
+            <td>User list: แต่ละ role มีใครบ้าง? (สำหรับ setup initial accounts)</td>
+            <td>เจ้าของโปรเจกต์</td>
+            <td><span class="badge badge-ok">Non-blocking</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section id="timeline">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(167,139,250,0.12)">🗓️</div>
+      <div>
+        <div class="section-num">Section 11</div>
+        <h2>Timeline & Phasing</h2>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom:16px">Phase 1 — Core ERP (MVP) · ประมาณ 6–8 สัปดาห์</h3>
+    <div class="card">
+      <ul class="sprint-list">
+        <li class="sprint-item">
+          <div class="sprint-num">Sprint 1</div>
+          <div class="sprint-content">
+            <strong>Customer Management + Auth (M01, M06)</strong>
+            <div class="dep">📦 Dependency: Supabase project ndmveuvkdukczdbjflth ✅ พร้อม</div>
+          </div>
+        </li>
+        <li class="sprint-item">
+          <div class="sprint-num">Sprint 2</div>
+          <div class="sprint-content">
+            <strong>Quotation + Migrate Price Formula (M02)</strong>
+            <div class="dep">📦 Dependency: JR_คิดราคา.html ✅ พร้อม port JS → backend</div>
+          </div>
+        </li>
+        <li class="sprint-item">
+          <div class="sprint-num">Sprint 3</div>
+          <div class="sprint-content">
+            <strong>Billing + Installment Engine (M03)</strong>
+            <div class="dep">⚠️ Dependency: OQ1 ต้องตอบก่อนเริ่ม</div>
+          </div>
+        </li>
+        <li class="sprint-item">
+          <div class="sprint-num">Sprint 4</div>
+          <div class="sprint-content">
+            <strong>Receipt + Job Status Dashboard (M04, M05)</strong>
+            <div class="dep">📦 Dependency: Sprint 3 done</div>
+          </div>
+        </li>
+        <li class="sprint-item">
+          <div class="sprint-num">Sprint 5</div>
+          <div class="sprint-content">
+            <strong>PDF Export ทุกเอกสาร + UAT</strong>
+            <div class="dep">📦 Dependency: Sprint 4 done</div>
+          </div>
+        </li>
+        <li class="sprint-item">
+          <div class="sprint-num">Sprint 6</div>
+          <div class="sprint-content">
+            <strong>Bug Fix + Deploy on Server</strong>
+            <div class="dep">⚠️ Dependency: OQ3 ต้องตอบก่อนเริ่ม</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <h3 style="margin:24px 0 16px">Phase 2 — Extended Documents · หลัง Phase 1 stable</h3>
+    <div class="tbl-outer">
+      <table>
+        <thead><tr><th>Feature</th><th>Dependency</th></tr></thead>
+        <tbody>
+          <tr><td>N01 ใบเบิกงวด</td><td>Phase 1 done</td></tr>
+          <tr><td>N02 ใบตัดประกอบผลิต</td><td>Phase 1 done</td></tr>
+          <tr><td>N03 ใบรับประกัน</td><td>OQ2 ต้องตอบก่อน</td></tr>
+          <tr><td>N04 สินค้าอื่น (40+ items)</td><td>OQ4 ต้องตอบก่อน</td></tr>
+          <tr><td>Telegram bot notification</td><td>Phase 2 — API token + workflow mapping</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ASSETS -->
+  <section id="assets">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(52,211,153,0.12)">📁</div>
+      <div>
+        <div class="section-num">Section 12</div>
+        <h2>Existing Assets</h2>
+      </div>
+    </div>
+
+    <div class="tbl-outer">
+      <table>
+        <thead><tr><th>Asset</th><th>สถานะ</th><th>ใช้ใน</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>Source/JR_คิดราคา.html</code></td>
+            <td><span class="badge badge-ok">✅ พร้อม</span></td>
+            <td>Sprint 2 — port JS formula to backend</td>
+          </tr>
+          <tr>
+            <td>Supabase <code>ndmveuvkdukczdbjflth</code></td>
+            <td><span class="badge badge-ok">✅ มีอยู่แล้ว</span></td>
+            <td>Sprint 1 — Auth + DB</td>
+          </tr>
+          <tr>
+            <td><code>Source/flow ทำงาน office.pdf</code></td>
+            <td><span class="badge badge-ok">✅ อ่านแล้ว</span></td>
+            <td>Reference: role + SLA</td>
+          </tr>
+          <tr>
+            <td><code>Source/การทำใบเสนอราคา เอกสารต่างๆ.pdf</code></td>
+            <td><span class="badge badge-ok">✅ อ่านแล้ว</span></td>
+            <td>Reference: doc numbering + billing schedule</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Active nav link on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.nav-link[href="#${e.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3, rootMargin: '-20% 0px -60% 0px' });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

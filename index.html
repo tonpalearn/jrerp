@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JR ERP — Interactive Mockup</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: { extend: { fontFamily: { sans: ['Sarabun','system-ui','sans-serif'] } } }
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  .glass { background:rgba(255,255,255,0.04); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.08); }
+  .glass-dark { background:rgba(10,14,26,0.85); backdrop-filter:blur(20px); border-right:1px solid rgba(255,255,255,0.06); }
+  ::-webkit-scrollbar { width:4px; height:4px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.12); border-radius:2px; }
+  .inp { background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); color:white; border-radius:8px; padding:7px 10px; font-size:12px; outline:none; width:100%; transition:border-color .15s; font-family:inherit; }
+  .inp:focus { border-color:rgba(99,102,241,.6); }
+  .inp::placeholder { color:rgba(255,255,255,.25); }
+  select.inp option { background:#1a1d2e; }
+  .nav-a { border-left:2px solid transparent; color:rgba(255,255,255,.4); transition:all .15s; }
+  .nav-a:hover { color:rgba(255,255,255,.8); background:rgba(255,255,255,.04); }
+  .nav-on { border-left-color:#6366f1 !important; background:rgba(99,102,241,.15) !important; color:white !important; }
+  .page { animation:fi .2s ease; }
+  @keyframes fi { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+  .s-waiting  { background:rgba(107,114,128,.15); color:#9ca3af; border:1px solid rgba(107,114,128,.25); }
+  .s-producing{ background:rgba(99,102,241,.15);  color:#a5b4fc; border:1px solid rgba(99,102,241,.3); }
+  .s-qc       { background:rgba(251,191,36,.12);  color:#fbbf24; border:1px solid rgba(251,191,36,.25); }
+  .s-installing{background:rgba(167,139,250,.12); color:#c4b5fd; border:1px solid rgba(167,139,250,.25); }
+  .s-done     { background:rgba(52,211,153,.12);  color:#6ee7b7; border:1px solid rgba(52,211,153,.25); }
+  .s-draft    { background:rgba(107,114,128,.12); color:#9ca3af; border:1px solid rgba(107,114,128,.2); }
+  .s-sent     { background:rgba(59,130,246,.12);  color:#93c5fd; border:1px solid rgba(59,130,246,.25); }
+  .s-approved { background:rgba(52,211,153,.12);  color:#6ee7b7; border:1px solid rgba(52,211,153,.25); }
+  .s-paid     { background:rgba(52,211,153,.12);  color:#6ee7b7; border:1px solid rgba(52,211,153,.25); }
+  .s-pending  { background:rgba(251,191,36,.1);   color:#fbbf24; border:1px solid rgba(251,191,36,.2); }
+  .btn-p { background:#4f46e5; color:white; padding:7px 16px; border-radius:8px; font-size:13px; cursor:pointer; transition:background .15s; border:none; font-family:inherit; }
+  .btn-p:hover { background:#4338ca; }
+  .btn-s { background:rgba(255,255,255,.06); color:rgba(255,255,255,.7); padding:7px 14px; border-radius:8px; font-size:13px; cursor:pointer; transition:all .15s; border:1px solid rgba(255,255,255,.1); font-family:inherit; }
+  .btn-s:hover { background:rgba(255,255,255,.1); color:white; }
+  th { font-size:11px; font-weight:600; color:rgba(255,255,255,.3); text-transform:uppercase; letter-spacing:.04em; padding:10px 14px; text-align:left; }
+  td { padding:10px 14px; font-size:13px; border-top:1px solid rgba(255,255,255,.05); vertical-align:middle; }
+  tr:hover td { background:rgba(255,255,255,.02); }
+</style>
+</head>
+<body class="bg-[#080c18] text-white font-sans overflow-hidden" style="height:100vh">
+
+<div class="flex h-screen">
+
+<!-- SIDEBAR -->
+<aside class="glass-dark w-[220px] flex-shrink-0 flex flex-col py-5 z-50 overflow-y-auto">
+  <div class="px-5 mb-7">
+    <div class="text-lg font-bold" style="background:linear-gradient(135deg,#818cf8,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent">JR ERP</div>
+    <div class="text-[10px] mt-0.5" style="color:rgba(255,255,255,.25)">Aluminium & Glass · v1.0</div>
+  </div>
+  <nav class="flex-1 px-2 space-y-0.5">
+    <div id="n-dash"     onclick="go('dash')"      class="nav-a nav-on flex items-center gap-2.5 px-3 py-2.5 rounded-lg cursor-pointer text-sm">⊞ Dashboard</div>
+    <div id="n-qt"       onclick="go('qt')"        class="nav-a flex items-center gap-2.5 px-3 py-2.5 rounded-lg cursor-pointer text-sm">📄 ใบเสนอราคา</div>
+    <div id="n-bl"       onclick="go('bl')"        class="nav-a flex items-center gap-2.5 px-3 py-2.5 rounded-lg cursor-pointer text-sm">💰 ใบวางบิล</div>
+    <div id="n-inv"      onclick="go('inv')"       class="nav-a flex items-center gap-2.5 px-3 py-2.5 rounded-lg cursor-pointer text-sm">🧾 ใบเสร็จ</div>
+    <div id="n-cust"     onclick="go('cust')"      class="nav-a flex items-center gap-2.5 px-3 py-2.5 rounded-lg cursor-pointer text-sm">👥 ลูกค้า</div>
+    <div id="n-jobs"     onclick="go('jobs')"      class="nav-a flex items-center gap-2.5 px-3 py-2.5 rounded-lg cursor-pointer text-sm">🏭 คิวงาน</div>
+  </nav>
+  <div class="px-4 pt-4 border-t" style="border-color:rgba(255,255,255,.06)">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">N</div>
+      <div><div class="text-xs font-medium">พี่นัท</div><div class="text-[10px]" style="color:rgba(255,255,255,.3)">owner</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="flex-1 overflow-y-auto" style="background:linear-gradient(160deg,#080c18 0%,#0d1224 60%,#080c18 100%)">
+  <div id="main" class="p-6 max-w-[1100px]"></div>
+</main>
+</div>
+
+<!-- MODAL OVERLAY -->
+<div id="overlay" onclick="closeModal()" class="hidden fixed inset-0 z-40" style="background:rgba(0,0,0,.65);backdrop-filter:blur(4px)"></div>
+<div id="modal" class="hidden fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 glass rounded-2xl p-6 w-full max-w-[480px] max-h-[85vh] overflow-y-auto">
+  <button onclick="closeModal()" class="absolute top-4 right-4 text-sm" style="color:rgba(255,255,255,.3)">✕</button>
+  <div id="modal-body"></div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const FR = {
+  Z100: {'0%':1220,'1-2%':1160,'3%':1220,'5%':1090,'10%':1090,'30%':1090,'PET':1290},
+  Z120: {'0%':1330,'1-2%':1270,'3%':1330,'5%':1200,'10%':1200,'30%':1200,'PET':1400},
+  Z145D:{'0%':2390,'1-2%':2390,'3%':2390,'5%':2390,'10%':2390,'30%':2390,'PET':2390},
+  Z120W:{'0%':2340,'1-2%':2280,'3%':2340,'5%':2210,'10%':2210,'30%':2210}
+};
+const CC = {manual:810,aok220:2340,dooya:2210,aok50n:2730};
+const CL = {manual:'มือดึง',aok220:'AOK 220V',dooya:'DOOYA',aok50n:'AOK 50N'};
+const MA = {Z100:3,Z120:3,Z145D:3,Z120W:6};
+const MK = {retail:2.0,project:1.75};
+
+const CUSTS = [
+  {id:1,name:'คุณสมชาย วงศ์ใหญ่',type:'retail',phone:'081-234-5678',addr:'123/4 ถนนสุขุมวิท กรุงเทพฯ 10110'},
+  {id:2,name:'บริษัท ไอทีพาร์ค จำกัด',type:'project',phone:'02-123-4567',addr:'999 อาคารเอไอที ถนนพหลโยธิน 10900'},
+  {id:3,name:'คุณมานี รักดี',type:'retail',phone:'089-876-5432',addr:'55/2 หมู่บ้านพฤกษา ปทุมธานี 12130'},
+  {id:4,name:'โครงการ The Loft Residence',type:'project',phone:'02-888-9999',addr:'88 ถนนรามคำแหง กรุงเทพฯ 10240'}
+];
+const JOBS = [
+  {id:'JOB-001',cust:'คุณสมชาย วงศ์ใหญ่',doc:'QT202605 0001',model:'Z100',area:'12.5 ตร.ม.',amt:89500,st:'producing',date:'2026-06-15'},
+  {id:'JOB-002',cust:'บริษัท ไอทีพาร์ค จำกัด',doc:'QT202605 0003',model:'Z120W',area:'320 ตร.ม.',amt:1250000,st:'waiting',date:'2026-06-20'},
+  {id:'JOB-003',cust:'คุณมานี รักดี',doc:'QT202606 0001',model:'Z120',area:'8.4 ตร.ม.',amt:62000,st:'qc',date:'2026-06-10'},
+  {id:'JOB-004',cust:'โครงการ The Loft',doc:'QT202604 0002',model:'Z145D',area:'45 ตร.ม.',amt:310000,st:'installing',date:'2026-06-05'},
+  {id:'JOB-005',cust:'คุณวิชัย สมใจ',doc:'QT202604 0005',model:'Z100',area:'6.0 ตร.ม.',amt:48000,st:'done',date:'2026-05-28'},
+  {id:'JOB-006',cust:'คุณลดา ทรงชัย',doc:'QT202606 0002',model:'Z120',area:'15.2 ตร.ม.',amt:118500,st:'waiting',date:'2026-06-25'}
+];
+const QTS = [
+  {doc:'QT202606 0001',cust:'คุณมานี รักดี',job:'บ้านพฤกษา ห้องนั่งเล่น',date:'2026-06-01',amt:62000,st:'approved',rev:0},
+  {doc:'QT202606 0002',cust:'คุณลดา ทรงชัย',job:'บ้านปทุมธานี ระเบียงชั้น 2',date:'2026-06-02',amt:118500,st:'sent',rev:1},
+  {doc:'QT202605 0001',cust:'คุณสมชาย วงศ์ใหญ่',job:'คอนโด สุขุมวิท 71',date:'2026-05-15',amt:89500,st:'approved',rev:0},
+  {doc:'QT202605 0003',cust:'บริษัท ไอทีพาร์ค จำกัด',job:'อาคาร IT Park ชั้น 5-8',date:'2026-05-20',amt:1250000,st:'approved',rev:2},
+  {doc:'QT202605 0008',cust:'คุณธนา กล้าหาญ',job:'บ้านสีลม ห้องรับแขก',date:'2026-05-28',amt:35000,st:'draft',rev:0}
+];
+
+// ── APP STATE ──────────────────────────────────────────
+let pg = 'dash', ownerMode = false;
+let custType = 'retail', vatOpt = 'vat', installByCust = false;
+let selCust = CUSTS[0];
+let lines = [
+  {id:1,pos:'ระเบียงด้านหน้า',model:'Z100',w:4.0,h:2.5,fabric:'5%',ctrl:'manual'},
+  {id:2,pos:'ระเบียงด้านหลัง',model:'Z120',w:3.0,h:2.8,fabric:'10%',ctrl:'aok220'}
+];
+let nid = 3;
+
+// ── CALC ──────────────────────────────────────────────
+function calcLine(l) {
+  const w = +l.w||0, h = +l.h||0;
+  const area = Math.max(w*h, MA[l.model]||1);
+  const lc = (area*(FR[l.model]?.[l.fabric]||0)) + ((CC[l.ctrl]||0)*(l.model==='Z145D'?2:1));
+  const gp = lc * (MK[custType]||2);
+  return {area, lc, gp: Math.round(gp)};
+}
+function calcSum() {
+  const ls = lines.map(l=>({...l,...calcLine(l)}));
+  const tg = ls.reduce((s,l)=>s+l.gp,0);
+  const ta = ls.reduce((s,l)=>s+l.area,0);
+  let dr = 0;
+  if(custType==='retail'){ if(ta>30)dr=.05; else if(ta>=15)dr=.03; }
+  else { if(ta>1000)dr=.15; else if(ta>500)dr=.12; else if(ta>=200)dr=.08; }
+  const disc = Math.round(tg*dr);
+  const inst = installByCust ? 0 : Math.round(5000+600*ta);
+  const sub = Math.round((tg-disc+inst)/100)*100;
+  const vat = vatOpt==='vat' ? Math.round(sub*.07) : 0;
+  const total = sub+vat;
+  const lc = ls.reduce((s,l)=>s+l.lc,0);
+  return {ls,tg,ta:ta.toFixed(1),dr,disc,inst,sub,vat,total,lc,profit:total-lc-inst,profitPct:total>0?((total-lc-inst)/total*100).toFixed(1):0};
+}
+
+// ── INSTALLMENT ────────────────────────────────────────
+function instPlan(amt) {
+  if(amt<=100000) return [{no:1,lbl:'มัดจำ',pct:'70%',val:Math.round(amt*.7)},{no:2,lbl:'งวดสุดท้าย',pct:'30%',val:Math.round(amt*.3)}];
+  if(amt<=300000) return [{no:1,lbl:'มัดจำ',pct:'40%',val:Math.round(amt*.4)},{no:2,lbl:'งวด 2',pct:'50%',val:Math.round(amt*.5)},{no:3,lbl:'งวดสุดท้าย',pct:'10%',val:Math.round(amt*.1)}];
+  if(amt<=700000){const a1=Math.round(amt*.35),a2=Math.round(amt*.3),a4=40000;return [{no:1,lbl:'มัดจำ',pct:'35%',val:a1},{no:2,lbl:'งวด 2',pct:'30%',val:a2},{no:3,lbl:'งวด 3',pct:'เหลือ',val:amt-a1-a2-a4},{no:4,lbl:'งวดสุดท้าย',pct:'fixed',val:a4}];}
+  const a1=Math.round(amt*.25),a2=Math.round(amt*.25),a3=Math.round(amt*.25),a5=40000;
+  return [{no:1,lbl:'มัดจำ',pct:'25%',val:a1},{no:2,lbl:'งวด 2',pct:'25%',val:a2},{no:3,lbl:'งวด 3',pct:'25%',val:a3},{no:4,lbl:'งวด 4',pct:'เหลือ',val:amt-a1-a2-a3-a5},{no:5,lbl:'งวดสุดท้าย',pct:'fixed',val:a5}];
+}
+
+// ── HELPERS ────────────────────────────────────────────
+const f = n => Number(n).toLocaleString('th-TH');
+function badge(s,small=true) {
+  const m={waiting:'s-waiting รอผลิต',producing:'s-producing กำลังผลิต',qc:'s-qc QC',installing:'s-installing ติดตั้ง',done:'s-done เสร็จ',draft:'s-draft Draft',sent:'s-sent ส่งแล้ว',approved:'s-approved อนุมัติ',paid:'s-paid ชำระแล้ว',pending:'s-pending รอชำระ'};
+  const [c,l]=(m[s]||'s-draft Unknown').split(' ');
+  return `<span class="${c} ${small?'text-xs':'text-sm'} px-2 py-0.5 rounded-full font-medium">${l}</span>`;
+}
+
+// ── NAVIGATION ─────────────────────────────────────────
+function go(p) {
+  pg=p;
+  document.querySelectorAll('[id^="n-"]').forEach(el=>{el.classList.remove('nav-on');});
+  const nav = document.getElementById('n-'+p.replace('qt-new','qt'));
+  if(nav) nav.classList.add('nav-on');
+  render();
+}
+function render() {
+  const el = document.getElementById('main');
+  if(pg==='dash')    el.innerHTML = rDash();
+  else if(pg==='qt') el.innerHTML = rQtList();
+  else if(pg==='qt-new') { el.innerHTML = rQtNew(); }
+  else if(pg==='bl') el.innerHTML = rBl();
+  else if(pg==='inv') el.innerHTML = rInv();
+  else if(pg==='cust') el.innerHTML = rCust();
+  else if(pg==='jobs') el.innerHTML = rJobs();
+}
+
+// ── DASHBOARD ─────────────────────────────────────────
+function rDash() {
+  const sc = s => JOBS.filter(j=>j.st===s).length;
+  const statCards = [
+    {lbl:'งานทั้งหมด',val:JOBS.length,icon:'📋',grad:'from-indigo-500/20 to-indigo-700/10',b:'border-indigo-500/20'},
+    {lbl:'กำลังผลิต',val:sc('producing'),icon:'🏭',grad:'from-blue-500/20 to-blue-700/10',b:'border-blue-500/20'},
+    {lbl:'QC / ติดตั้ง',val:sc('qc')+sc('installing'),icon:'🔧',grad:'from-violet-500/20 to-violet-700/10',b:'border-violet-500/20'},
+    {lbl:'เสร็จแล้ว',val:sc('done'),icon:'✅',grad:'from-emerald-500/20 to-emerald-700/10',b:'border-emerald-500/20'}
+  ];
+  return `<div class="page">
+  <div class="flex items-center justify-between mb-6">
+    <div><h1 class="text-xl font-bold">Dashboard</h1><p class="text-sm mt-0.5" style="color:rgba(255,255,255,.35)">ภาพรวม · 2 มิถุนายน 2026</p></div>
+    <button class="btn-p" onclick="go('qt-new')">+ ใบเสนอราคาใหม่</button>
+  </div>
+  <div class="grid grid-cols-4 gap-4 mb-6">
+    ${statCards.map(c=>`<div class="glass rounded-xl p-4 bg-gradient-to-br ${c.grad} border ${c.b}">
+      <div class="flex items-start justify-between"><div><div class="text-2xl font-bold">${c.val}</div><div class="text-sm mt-1" style="color:rgba(255,255,255,.4)">${c.lbl}</div></div><div class="text-2xl opacity-60">${c.icon}</div></div></div>`).join('')}
+  </div>
+  <div class="glass rounded-xl overflow-hidden">
+    <div class="flex items-center justify-between px-5 py-4" style="border-bottom:1px solid rgba(255,255,255,.06)">
+      <div class="text-sm font-semibold">งานล่าสุด</div>
+      <button onclick="go('jobs')" class="text-xs" style="color:#818cf8">ดูทั้งหมด →</button>
+    </div>
+    <table class="w-full"><thead><tr>${['งาน','ลูกค้า','รุ่น','มูลค่า (฿)','สถานะ','วันติดตั้ง'].map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+    <tbody>${JOBS.map(j=>`<tr>
+      <td class="font-mono text-xs" style="color:#818cf8">${j.id}</td>
+      <td style="color:rgba(255,255,255,.7)">${j.cust}</td>
+      <td class="text-xs" style="color:rgba(255,255,255,.45)">${j.model} · ${j.area}</td>
+      <td class="font-medium text-right">${f(j.amt)}</td>
+      <td class="text-center">${badge(j.st)}</td>
+      <td class="text-xs" style="color:rgba(255,255,255,.35)">${j.date}</td>
+    </tr>`).join('')}</tbody></table>
+  </div></div>`;
+}
+
+// ── QUOTATION LIST ─────────────────────────────────────
+function rQtList() {
+  return `<div class="page">
+  <div class="flex items-center justify-between mb-6">
+    <div><h1 class="text-xl font-bold">ใบเสนอราคา</h1><p class="text-sm mt-0.5" style="color:rgba(255,255,255,.35)">${QTS.length} ใบ · เดือนนี้</p></div>
+    <button class="btn-p" onclick="go('qt-new')">+ สร้างใบเสนอราคา</button>
+  </div>
+  <div class="glass rounded-xl p-4 mb-4 flex gap-3">
+    <input class="inp flex-1" placeholder="ค้นหาลูกค้า, เลขที่เอกสาร..." />
+    <select class="inp w-36"><option>ทุกสถานะ</option><option>Draft</option><option>ส่งแล้ว</option><option>อนุมัติ</option></select>
+    <select class="inp w-36"><option>เดือนนี้</option><option>เดือนที่แล้ว</option></select>
+  </div>
+  <div class="glass rounded-xl overflow-hidden">
+    <table class="w-full">
+      <thead><tr><th>เลขที่</th><th>ลูกค้า / งาน</th><th>วันที่</th><th class="text-right">ยอดรวม</th><th class="text-center">Rev</th><th class="text-center">สถานะ</th><th class="text-center">Action</th></tr></thead>
+      <tbody>${QTS.map(q=>`<tr>
+        <td class="font-mono text-xs" style="color:#818cf8">${q.doc}</td>
+        <td><div class="text-sm font-medium">${q.cust}</div><div class="text-xs" style="color:rgba(255,255,255,.35)">${q.job}</div></td>
+        <td class="text-xs" style="color:rgba(255,255,255,.4)">${q.date}</td>
+        <td class="text-right font-medium">${f(q.amt)} ฿</td>
+        <td class="text-center">${q.rev>0?`<span class="text-xs px-2 py-0.5 rounded-full" style="background:rgba(251,146,60,.15);color:#fb923c;border:1px solid rgba(251,146,60,.2)">Rev0${q.rev}</span>`:'<span style="color:rgba(255,255,255,.15)">—</span>'}</td>
+        <td class="text-center">${badge(q.st)}</td>
+        <td class="text-center"><div class="flex justify-center gap-3">
+          <button class="text-xs" style="color:rgba(255,255,255,.35)" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,.35)'">แก้ไข</button>
+          ${q.st==='approved'?`<button onclick="showInst(${q.amt})" class="text-xs" style="color:#818cf8">วางบิล →</button>`:''}
+        </div></td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </div></div>`;
+}
+
+// ── NEW QUOTATION ──────────────────────────────────────
+function rQtNew() {
+  const s = calcSum();
+  const fabOpts = m => m==='Z120W'?['0%','1-2%','3%','5%','10%','30%']:['0%','1-2%','3%','5%','10%','30%','PET'];
+  return `<div class="page">
+  <div class="flex items-center gap-3 mb-5">
+    <button onclick="go('qt')" class="text-sm" style="color:rgba(255,255,255,.35)" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,.35)'">← กลับ</button>
+    <div><h1 class="text-xl font-bold">ใบเสนอราคาใหม่</h1><p class="text-sm mt-0.5" style="color:rgba(255,255,255,.35)">QT202606 0003 · Draft</p></div>
+    <div class="ml-auto flex items-center gap-2">
+      <label class="flex items-center gap-2 cursor-pointer" onclick="ownerMode=!ownerMode;render()">
+        <div class="w-9 h-5 rounded-full relative transition-all" style="background:${ownerMode?'#d97706':'rgba(255,255,255,.15)'}">
+          <div class="w-3.5 h-3.5 bg-white rounded-full absolute top-0.5 transition-all" style="left:${ownerMode?'19px':'2px'}"></div>
+        </div>
+        <span class="text-xs ${ownerMode?'text-amber-400':'text-white/30'}">Owner Mode</span>
+      </label>
+      <button class="btn-s text-xs">Preview PDF</button>
+      <button class="btn-p text-xs">บันทึก Draft</button>
+    </div>
+  </div>
+
+  <div class="grid gap-5" style="grid-template-columns:1fr 280px">
+    <div class="space-y-4">
+
+      <!-- Customer panel -->
+      <div class="glass rounded-xl p-5">
+        <div class="text-xs mb-3 uppercase tracking-wider" style="color:rgba(255,255,255,.25)">ข้อมูลลูกค้า</div>
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div><label class="text-xs block mb-1" style="color:rgba(255,255,255,.35)">ลูกค้า</label>
+            <select class="inp" onchange="selCust=CUSTS.find(c=>c.id==+this.value)||CUSTS[0];custType=selCust.type;render()">
+              ${CUSTS.map(c=>`<option value="${c.id}" ${c.id===selCust.id?'selected':''}>${c.name}</option>`).join('')}
+            </select></div>
+          <div><label class="text-xs block mb-1" style="color:rgba(255,255,255,.35)">ชื่องาน</label>
+            <input class="inp" value="บ้านพฤกษา ห้องรับแขก" /></div>
+          <div class="col-span-2"><label class="text-xs block mb-1" style="color:rgba(255,255,255,.35)">ที่อยู่ (auto-fill)</label>
+            <input class="inp" value="${selCust.addr}" style="color:rgba(255,255,255,.55)" /></div>
+        </div>
+        <div class="flex items-center gap-5 pt-4" style="border-top:1px solid rgba(255,255,255,.06)">
+          <div class="flex items-center gap-2">
+            <span class="text-xs" style="color:rgba(255,255,255,.35)">ประเภท</span>
+            <div class="flex rounded-lg p-0.5" style="background:rgba(255,255,255,.05)">
+              <button onclick="custType='retail';render()" class="px-3 py-1.5 text-xs rounded-md transition-all" style="${custType==='retail'?'background:#4f46e5;color:white':'color:rgba(255,255,255,.35)'}">ปลีก ×2.0</button>
+              <button onclick="custType='project';render()" class="px-3 py-1.5 text-xs rounded-md transition-all" style="${custType==='project'?'background:#4f46e5;color:white':'color:rgba(255,255,255,.35)'}">โครงการ ×1.75</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs" style="color:rgba(255,255,255,.35)">VAT</span>
+            <select class="inp w-40 text-xs" onchange="vatOpt=this.value;render()">
+              <option value="vat" ${vatOpt==='vat'?'selected':''}>มี VAT 7%</option>
+              <option value="novat" ${vatOpt==='novat'?'selected':''}>ไม่มี VAT</option>
+              <option value="wht" ${vatOpt==='wht'?'selected':''}>หัก ณ ที่จ่าย</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-2 text-xs cursor-pointer ml-auto" style="color:rgba(255,255,255,.35)">
+            <input type="checkbox" ${installByCust?'checked':''} onchange="installByCust=this.checked;render()" class="accent-indigo-500" />
+            ลูกค้าติดตั้งเอง
+          </label>
+        </div>
+      </div>
+
+      <!-- Line items -->
+      <div class="glass rounded-xl overflow-hidden">
+        <div class="flex items-center justify-between px-5 py-3" style="border-bottom:1px solid rgba(255,255,255,.06)">
+          <div class="text-xs uppercase tracking-wider" style="color:rgba(255,255,255,.25)">รายการสินค้า</div>
+          <button onclick="lines.push({id:nid++,pos:'รายการ '+(lines.length+1),model:'Z100',w:3,h:2.5,fabric:'5%',ctrl:'manual'});render()" class="text-xs" style="color:#818cf8">+ เพิ่มรายการ</button>
+        </div>
+        <!-- col header -->
+        <div class="grid px-4 py-2 text-xs" style="grid-template-columns:2fr 90px 65px 65px 100px 110px 85px 20px;color:rgba(255,255,255,.22);background:rgba(255,255,255,.02);border-bottom:1px solid rgba(255,255,255,.04)">
+          <div>ตำแหน่ง</div><div>รุ่น</div><div class="text-center">กว้าง</div><div class="text-center">สูง</div><div>ผ้า</div><div>ควบคุม</div><div class="text-right">ราคา</div><div></div>
+        </div>
+        ${s.ls.map((l,i)=>`
+        <div style="border-bottom:1px solid rgba(255,255,255,.04)">
+          <div class="grid px-4 py-2.5 items-center gap-2 hover:bg-white/[0.02] transition-colors" style="grid-template-columns:2fr 90px 65px 65px 100px 110px 85px 20px">
+            <input class="inp text-xs" value="${l.pos}" onchange="lines[${i}].pos=this.value" />
+            <select class="inp text-xs" onchange="lines[${i}].model=this.value;if(this.value==='Z120W'&&lines[${i}].fabric==='PET')lines[${i}].fabric='5%';render()">
+              ${['Z100','Z120','Z145D','Z120W'].map(m=>`<option value="${m}" ${m===l.model?'selected':''}>${m}</option>`).join('')}
+            </select>
+            <input type="number" class="inp text-xs text-center" value="${l.w}" step="0.1" min="0" onchange="lines[${i}].w=+this.value;render()" />
+            <input type="number" class="inp text-xs text-center" value="${l.h}" step="0.1" min="0" onchange="lines[${i}].h=+this.value;render()" />
+            <select class="inp text-xs" onchange="lines[${i}].fabric=this.value;render()">
+              ${fabOpts(l.model).map(f=>`<option value="${f}" ${f===l.fabric?'selected':''}>${f}</option>`).join('')}
+            </select>
+            <select class="inp text-xs" onchange="lines[${i}].ctrl=this.value;render()">
+              ${Object.entries(CL).map(([k,v])=>`<option value="${k}" ${k===l.ctrl?'selected':''}>${v}</option>`).join('')}
+            </select>
+            <div class="text-right text-xs font-semibold" style="color:#a5b4fc">${f(l.gp)} ฿</div>
+            <button onclick="if(lines.length>1){lines.splice(${i},1);render()}" class="text-xs transition-colors" style="color:rgba(255,255,255,.2)" onmouseover="this.style.color='#f87171'" onmouseout="this.style.color='rgba(255,255,255,.2)'">✕</button>
+          </div>
+          <div class="px-4 pb-2 text-xs flex gap-4" style="color:rgba(255,255,255,.2)">
+            <span>พื้นที่: ${(+l.area).toFixed(2)} ตร.ม.</span>
+            ${ownerMode?`<span style="color:rgba(217,119,6,.6)">ต้นทุน: ${f(Math.round(l.lc))} ฿</span>`:''}
+            ${l.model==='Z120W'&&l.fabric==='PET'?`<span style="color:#f87171">⚠ Z120W ไม่รองรับผ้า PET</span>`:''}
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- Summary sidebar -->
+    <div>
+      <div class="glass rounded-xl p-5 sticky top-4">
+        <div class="text-xs uppercase tracking-wider mb-4" style="color:rgba(255,255,255,.25)">สรุปราคา</div>
+        <div class="space-y-2.5 text-sm">
+          <div class="flex justify-between"><span style="color:rgba(255,255,255,.45)">รวมสินค้า</span><span>${f(s.tg)} ฿</span></div>
+          ${s.disc>0?`<div class="flex justify-between text-xs" style="color:#6ee7b7"><span>ส่วนลด ${(s.dr*100).toFixed(0)}% (${s.ta} ตร.ม.)</span><span>−${f(s.disc)} ฿</span></div>`:`<div class="flex justify-between text-xs" style="color:rgba(255,255,255,.2)"><span>ส่วนลด</span><span>ยังไม่ถึงขั้นต่ำ</span></div>`}
+          ${!installByCust?`<div class="flex justify-between text-xs" style="color:rgba(255,255,255,.5)"><span>ค่าติดตั้ง (${s.ta} ตร.ม.)</span><span>${f(s.inst)} ฿</span></div>`:`<div class="flex justify-between text-xs" style="color:rgba(255,255,255,.2)"><span class="line-through">ค่าติดตั้ง</span><span>ลูกค้าดำเนินการเอง</span></div>`}
+          <div class="flex justify-between pt-2" style="border-top:1px solid rgba(255,255,255,.08)"><span style="color:rgba(255,255,255,.5)">ราคาสุทธิ (×100)</span><span class="font-medium">${f(s.sub)} ฿</span></div>
+          ${vatOpt==='vat'?`<div class="flex justify-between text-xs" style="color:rgba(255,255,255,.35)"><span>VAT 7%</span><span>${f(s.vat)} ฿</span></div>`:''}
+          <div class="pt-3" style="border-top:1px solid rgba(255,255,255,.1)">
+            <div class="flex items-end justify-between">
+              <span class="font-semibold">รวมทั้งสิ้น</span>
+              <div class="text-right"><div class="text-2xl font-bold" style="color:#a5b4fc">${f(s.total)}</div><div class="text-xs" style="color:rgba(255,255,255,.25)">บาท</div></div>
+            </div>
+          </div>
+        </div>
+        ${ownerMode?`<div class="mt-4 pt-4 p-3 rounded-xl" style="border:1px solid rgba(217,119,6,.25);background:rgba(217,119,6,.08)">
+          <div class="text-xs uppercase tracking-wide mb-2" style="color:rgba(217,119,6,.7)">💛 กำไร (Owner)</div>
+          <div class="space-y-1.5 text-sm">
+            <div class="flex justify-between text-xs" style="color:rgba(255,255,255,.4)"><span>ต้นทุนสินค้า</span><span>${f(Math.round(s.lc))} ฿</span></div>
+            <div class="flex justify-between" style="color:#fbbf24"><span class="font-medium">กำไรสุทธิ</span><span class="font-bold">${f(Math.round(s.profit))} ฿</span></div>
+            <div class="flex justify-between text-xs" style="color:rgba(217,119,6,.6)"><span>margin</span><span>${s.profitPct}%</span></div>
+          </div>
+        </div>`:''}
+        <button onclick="showInst(${s.total})" class="w-full mt-4 text-xs py-2 rounded-lg transition-all" style="border:1px solid rgba(99,102,241,.25);color:#818cf8" onmouseover="this.style.borderColor='rgba(99,102,241,.5)'" onmouseout="this.style.borderColor='rgba(99,102,241,.25)'">ดูตัวอย่างการแบ่งงวด →</button>
+        <div class="mt-3 pt-3 text-xs space-y-1" style="border-top:1px solid rgba(255,255,255,.05);color:rgba(255,255,255,.2)">
+          <div>📅 ราคายืน 15 วัน (ถึง 17 มิ.ย. 2026)</div>
+          <div>🏗️ ผลิต 15-30 วันหลังมัดจำ</div>
+        </div>
+      </div>
+    </div>
+  </div></div>`;
+}
+
+// ── BILLING ────────────────────────────────────────────
+function rBl() {
+  const bls = [
+    {doc:'BL202605 0001',cust:'คุณสมชาย วงศ์ใหญ่',qt:'QT202605 0001',amt:89500,insts:instPlan(89500).map((x,i)=>({...x,paid:i===0}))},
+    {doc:'BL202605 0003',cust:'บริษัท ไอทีพาร์ค จำกัด',qt:'QT202605 0003',amt:1250000,insts:instPlan(1250000).map((x,i)=>({...x,paid:i<2}))},
+    {doc:'BL202606 0001',cust:'คุณมานี รักดี',qt:'QT202606 0001',amt:62000,insts:instPlan(62000).map(x=>({...x,paid:false}))}
+  ];
+  return `<div class="page">
+  <div class="flex items-center justify-between mb-6">
+    <div><h1 class="text-xl font-bold">ใบวางบิล</h1><p class="text-sm mt-0.5" style="color:rgba(255,255,255,.35)">${bls.length} ใบ · มีงวดค้างชำระ</p></div>
+  </div>
+  <div class="space-y-4">
+    ${bls.map(b=>`<div class="glass rounded-xl overflow-hidden">
+      <div class="px-5 py-4 flex items-center justify-between" style="border-bottom:1px solid rgba(255,255,255,.06)">
+        <div>
+          <div class="flex items-center gap-3"><span class="font-mono text-sm" style="color:#818cf8">${b.doc}</span><span class="text-xs" style="color:rgba(255,255,255,.25)">← ${b.qt}</span></div>
+          <div class="text-sm mt-0.5" style="color:rgba(255,255,255,.5)">${b.cust}</div>
+        </div>
+        <div class="text-right">
+          <div class="text-lg font-bold">${f(b.amt)} ฿</div>
+          <div class="text-xs" style="color:rgba(255,255,255,.3)">${b.insts.filter(x=>x.paid).length}/${b.insts.length} งวดชำระแล้ว</div>
+        </div>
+      </div>
+      ${b.insts.map(inst=>`
+      <div class="px-5 py-3 flex items-center justify-between hover:bg-white/[0.02] transition-colors" style="border-bottom:1px solid rgba(255,255,255,.04)">
+        <div class="flex items-center gap-3">
+          <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold" style="${inst.paid?'background:rgba(52,211,153,.2);color:#6ee7b7':'background:rgba(255,255,255,.08);color:rgba(255,255,255,.3)'}">${inst.no}</div>
+          <div><div class="text-sm font-medium">${inst.lbl}</div><div class="text-xs" style="color:rgba(255,255,255,.25)">${inst.pct}</div></div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="text-sm font-medium">${f(inst.val)} ฿</div>
+          ${inst.paid?badge('paid'):
+            `<button class="btn-p text-xs py-1.5 px-3">รับชำระ</button>`}
+        </div>
+      </div>`).join('')}
+    </div>`).join('')}
+  </div></div>`;
+}
+
+// ── RECEIPTS ───────────────────────────────────────────
+function rInv() {
+  const rows=[
+    {doc:'INV202605 0001',cust:'คุณสมชาย วงศ์ใหญ่',bl:'BL202605 0001',amt:62650,method:'โอน',date:'2026-05-20'},
+    {doc:'INV202605 0002',cust:'บริษัท ไอทีพาร์ค จำกัด',bl:'BL202605 0003',amt:312500,method:'เช็ค',date:'2026-05-22'},
+    {doc:'INV202605 0003',cust:'บริษัท ไอทีพาร์ค จำกัด',bl:'BL202605 0003',amt:312500,method:'เช็ค',date:'2026-05-30'}
+  ];
+  return `<div class="page">
+  <h1 class="text-xl font-bold mb-6">ใบเสร็จรับเงิน</h1>
+  <div class="glass rounded-xl overflow-hidden">
+    <table class="w-full">
+      <thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>อ้างอิง BL</th><th class="text-right">จำนวนเงิน</th><th>วิธีชำระ</th><th>วันที่</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr>
+        <td class="font-mono text-xs" style="color:#818cf8">${r.doc}</td>
+        <td class="text-sm">${r.cust}</td>
+        <td class="text-xs" style="color:rgba(255,255,255,.35)">${r.bl}</td>
+        <td class="text-right font-medium">${f(r.amt)} ฿</td>
+        <td class="text-sm" style="color:rgba(255,255,255,.55)">${r.method}</td>
+        <td class="text-xs" style="color:rgba(255,255,255,.35)">${r.date}</td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </div></div>`;
+}
+
+// ── CUSTOMERS ──────────────────────────────────────────
+function rCust() {
+  return `<div class="page">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-xl font-bold">ลูกค้า</h1>
+    <button class="btn-p">+ เพิ่มลูกค้า</button>
+  </div>
+  <div class="grid grid-cols-2 gap-4">
+    ${CUSTS.map(c=>`<div class="glass rounded-xl p-5 cursor-pointer transition-all" onmouseover="this.style.borderColor='rgba(99,102,241,.3)'" onmouseout="this.style.borderColor='rgba(255,255,255,.08)'">
+      <div class="flex items-start justify-between mb-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl" style="background:${c.type==='project'?'rgba(139,92,246,.2)':'rgba(59,130,246,.2)'}">
+          ${c.type==='project'?'🏢':'🏠'}
+        </div>
+        <span class="text-xs px-2 py-0.5 rounded-full" style="${c.type==='project'?'background:rgba(139,92,246,.15);color:#c4b5fd;border:1px solid rgba(139,92,246,.2)':'background:rgba(59,130,246,.15);color:#93c5fd;border:1px solid rgba(59,130,246,.2)'}">
+          ${c.type==='project'?'โครงการ ×1.75':'ปลีก ×2.0'}
+        </span>
+      </div>
+      <div class="font-medium">${c.name}</div>
+      <div class="text-xs mt-1" style="color:rgba(255,255,255,.35)">${c.phone}</div>
+      <div class="text-xs mt-1 truncate" style="color:rgba(255,255,255,.25)">${c.addr}</div>
+      <div class="flex items-center gap-3 mt-4 pt-3" style="border-top:1px solid rgba(255,255,255,.06)">
+        <button class="text-xs" style="color:#818cf8">ดูประวัติ</button>
+        <button onclick="selCust=CUSTS.find(c=>c.id==${c.id});custType=selCust.type;go('qt-new')" class="text-xs ml-auto" style="color:rgba(255,255,255,.3)" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,.3)'">+ สร้าง QT →</button>
+      </div>
+    </div>`).join('')}
+  </div></div>`;
+}
+
+// ── JOB BOARD ──────────────────────────────────────────
+function rJobs() {
+  const cols=[
+    {key:'waiting',lbl:'รอผลิต',col:'#9ca3af'},
+    {key:'producing',lbl:'กำลังผลิต',col:'#a5b4fc'},
+    {key:'qc',lbl:'QC',col:'#fbbf24'},
+    {key:'installing',lbl:'ติดตั้ง',col:'#c4b5fd'},
+    {key:'done',lbl:'เสร็จ',col:'#6ee7b7'}
+  ];
+  return `<div class="page">
+  <h1 class="text-xl font-bold mb-6">คิวงาน / Job Board</h1>
+  <div class="flex gap-4 overflow-x-auto pb-4">
+    ${cols.map(c=>{
+      const js=JOBS.filter(j=>j.st===c.key);
+      return `<div class="flex-shrink-0 w-52">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm font-semibold" style="color:${c.col}">${c.lbl}</span>
+          <span class="text-xs px-1.5 py-0.5 rounded" style="background:rgba(255,255,255,.06);color:rgba(255,255,255,.35)">${js.length}</span>
+        </div>
+        <div class="space-y-3">
+          ${js.map(j=>`<div class="glass rounded-xl p-3.5 cursor-pointer transition-all" onmouseover="this.style.borderColor='rgba(255,255,255,.15)'" onmouseout="this.style.borderColor='rgba(255,255,255,.08)'">
+            <div class="text-xs font-mono mb-1" style="color:#818cf8">${j.id}</div>
+            <div class="text-sm font-medium leading-snug">${j.cust}</div>
+            <div class="text-xs mt-1" style="color:rgba(255,255,255,.35)">${j.model} · ${j.area}</div>
+            <div class="flex items-center justify-between mt-3 pt-2" style="border-top:1px solid rgba(255,255,255,.06)">
+              <span class="text-xs font-medium">${f(j.amt)} ฿</span>
+              <span class="text-xs" style="color:rgba(255,255,255,.25)">${j.date}</span>
+            </div>
+          </div>`).join('')}
+          ${js.length===0?`<div class="text-xs text-center py-8 rounded-xl" style="color:rgba(255,255,255,.15);border:1px dashed rgba(255,255,255,.08)">ไม่มีงาน</div>`:''}
+        </div>
+      </div>`;
+    }).join('')}
+  </div></div>`;
+}
+
+// ── MODAL ──────────────────────────────────────────────
+function showInst(amt) {
+  amt = Math.round(amt);
+  const plan = instPlan(amt);
+  document.getElementById('modal-body').innerHTML = `
+    <h3 class="text-base font-bold mb-1">ตารางแบ่งงวดชำระ</h3>
+    <div class="text-sm mb-4" style="color:rgba(255,255,255,.4)">ยอดรวม: <span class="text-white font-semibold">${f(amt)} บาท</span></div>
+    <div class="space-y-2 mb-4">
+      ${plan.map(x=>`<div class="flex items-center justify-between p-3 rounded-xl" style="background:rgba(255,255,255,.05)">
+        <div class="flex items-center gap-3">
+          <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold" style="background:rgba(99,102,241,.2);color:#a5b4fc">${x.no}</div>
+          <div><div class="text-sm font-medium">${x.lbl}</div><div class="text-xs" style="color:rgba(255,255,255,.3)">${x.pct}</div></div>
+        </div>
+        <div class="text-sm font-bold" style="color:#a5b4fc">${f(x.val)} ฿</div>
+      </div>`).join('')}
+    </div>
+    <div class="p-3 rounded-xl mb-4 text-xs" style="background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2);color:#a5b4fc">
+      💡 กด "สร้างใบวางบิล" เพื่อ confirm งวดชำระนี้
+    </div>
+    <div class="flex gap-2">
+      <button onclick="closeModal()" class="btn-s flex-1">ยกเลิก</button>
+      <button onclick="closeModal()" class="btn-p flex-1">สร้างใบวางบิล</button>
+    </div>`;
+  document.getElementById('overlay').classList.remove('hidden');
+  document.getElementById('modal').classList.remove('hidden');
+}
+function closeModal() {
+  document.getElementById('overlay').classList.add('hidden');
+  document.getElementById('modal').classList.add('hidden');
+}
+
+// init
+render();
+</script>
+</body>
+</html>
